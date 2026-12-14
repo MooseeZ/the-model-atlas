@@ -62,7 +62,7 @@ test("the standalone build embeds every local asset in page order",t=>{
   const read=file=>fs.readFileSync(path.join(root,file),"utf8").trim();
   assert.doesNotMatch(html,/<script[^>]+src=|<link[^>]+stylesheet/);
   assert.ok(html.includes(read("flight.css")));
-  const scripts=[...read("index.html").matchAll(/<script defer src="([^"]+)"/g)];
+  const scripts=[...read("index.html").matchAll(/<script defer src="([^"?]+)(?:\?[^"]*)?"/g)];
   assert.ok(scripts.length>0);
   let cursor=0;
   for(const [,file] of scripts){

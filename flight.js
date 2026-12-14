@@ -174,7 +174,7 @@ function drawReading(level,model,index){
   if(level==="system"){
     const jump=element("div","satellites");
     model.planets.forEach((p,i)=>jump.append(action("text-button",p.label+" ↗",()=>focusPlanet(i))));
-    if(pairs[model.id])jump.append(action("text-button","☄ 竞品对照",openComparison));
+    if(pairs[model.id])jump.append(action("text-button","☄ 对照 "+pairs[model.id].targetName,openComparison));
     reading.replaceChildren(element("p","kicker",categories[model.group].label+"  /  恒星系统"),
       element("h2","",model.name),element("p","",model.description),jump);
   }else{
@@ -531,7 +531,7 @@ function placeMarkers(level,scene){
 }
 
 function placePairLabels(scene){
-  const {pair,cam,w,h,farRadius}=scene;
+  const {pair,cam,w,h}=scene;
   if(!pair||$("pair-labels").hidden)return;
   const labels=$("pair-labels").children;
   const leaving=state.pairSwap?.progress<.5;
@@ -542,15 +542,25 @@ function placePairLabels(scene){
     label.hidden=!hit||!renderer;
     if(!hit)return;
     const size=h*.5*cam.f*radius/hit[2];
-    const pad=label.offsetWidth*.5+12;
-    const x=clamp(hit[0],pad,w-pad), dy=size+(w<741?9:13);
-    label.style.left=x+"px";
-    label.style.top=(hit[1]+dy)+"px";
-    if(label.tagName==="BUTTON"){
-      label.style.setProperty("--star-x",(hit[0]-x)+"px");
-      label.style.setProperty("--star-y",-dy+"px");
-      label.style.setProperty("--star-size",Math.max(44,2*size+16)+"px");
+    const name=label.firstElementChild??label;
+    const half=name.offsetWidth*.5, x=clamp(hit[0],half+12,w-half-12);
+    const y=hit[1]+size+(w<741?9:13);
+    if(name===label){
+      label.style.left=x+"px";
+      label.style.top=y+"px";
+      return;
     }
+    // Put the projected sphere, its glow and the caption inside one native hit box.
+    const reach=Math.max(w<741?40:50,size*1.45+13);
+    const left=Math.max(0,Math.min(hit[0]-reach,x-half-12));
+    const right=Math.min(w,Math.max(hit[0]+reach,x+half+12));
+    const top=hit[1]-reach, bottom=Math.max(hit[1]+reach,y+name.offsetHeight+12);
+    Object.assign(label.style,{left:left+"px",top:top+"px",width:(right-left)+"px",height:(bottom-top)+"px"});
+    name.style.left=(x-left)+"px";
+    name.style.top=(y-top)+"px";
+    label.style.setProperty("--star-x",(hit[0]-left)+"px");
+    label.style.setProperty("--star-y",(hit[1]-top)+"px");
+    label.style.setProperty("--star-size",Math.max(44,2*size+16)+"px");
   });
 }
 
@@ -621,6 +631,7 @@ function frame(now){
 }
 
 function clearComparison(){
+  updateComparisonLink(null);
   state.pairSwap=null;
   delete $("flight").dataset.travel;
   state.pairOpen=false;
@@ -635,6 +646,7 @@ function closeComparison(){
     return;
   }
   state.pairOpen=false;
+  updateComparisonLink(null);
   if(!state.motion||!renderer)state.pairBlend=0;
 }
 
@@ -657,10 +669,13 @@ function nextPairModel(){
 
 function followPairStar(){
   const next=nextPairModel();
-  if(!next||!state.pairOpen||state.pairSwap||!recentFrame?.pair)return;
-  if(!project(recentFrame.cam.vp,recentFrame.pair.far,recentFrame.w,recentFrame.h))return;
-  state.pairSwap={from:recentFrame,start:performance.now(),progress:0};
-  $("flight").dataset.travel="";
+  if(!next||!state.pairOpen||state.pairSwap)return;
+  const canFly=renderer&&state.motion&&recentFrame?.pair&&
+    project(recentFrame.cam.vp,recentFrame.pair.far,recentFrame.w,recentFrame.h);
+  if(canFly){
+    state.pairSwap={from:recentFrame,start:performance.now(),progress:0};
+    $("flight").dataset.travel="";
+  }
   state.model=next;
   state.planet=null;
   state.stage=state.target=1;
@@ -670,14 +685,17 @@ function followPairStar(){
   state.pairTime=0;
   state.pairPosition=null;
   state.compareTrigger=$("pair-labels").lastElementChild;
+  if(!canFly)renderComparison();
 }
 
 function renderComparison(){
+  updateComparisonLink(state.model.id);
   const data=state.pair;
   const names=[state.model.name,data.targetName];
   const next=nextPairModel();
-  const far=next?action("pair-caption far",names[1],followPairStar):element("span","pair-caption far",names[1]);
+  const far=next?action("pair-caption far",undefined,followPairStar):element("span","pair-caption far",names[1]);
   if(next){
+    far.append(element("span","star-name",names[1]));
     far.title="飞往 "+names[1]+" 的彗星对照";
     far.setAttribute("aria-label",far.title);
   }
@@ -690,7 +708,14 @@ function renderComparison(){
   data.accounts.forEach(({value,detail},index)=>{
     const read=element("div","comparison-read"+(index===1?" far":""));
     const copy=element("div");
-    copy.append(element("small","",names[index]),element("strong","",value),element("p","",detail));
+    const name=element("small","",names[index]);
+    if(index===1&&next){
+      const link=action("pair-follow",names[1],followPairStar);
+      link.title=far.title;
+      link.setAttribute("aria-label",far.title);
+      name.replaceChildren(link);
+    }
+    copy.append(name,element("strong","",value),element("p","",detail));
     read.append(element("i"),copy);
     reads.append(read);
   });
@@ -760,11 +785,25 @@ $("pull-out").onclick=up;
 $("motion").onclick=()=>setMotion(!state.motion);
 motionQuery.addEventListener("change",e=>setMotion(!e.matches));
 
+let zoomOut=0,lastOutward=0;
 $("flight").addEventListener("wheel",event=>{
   const scrollable=event.target.closest(".reading,.comparison");
-  if(scrollable&&scrollable.scrollHeight>scrollable.clientHeight+1)return;
+  if(scrollable&&scrollable.scrollHeight>scrollable.clientHeight+1){
+    const atBottom=scrollable.scrollTop+scrollable.clientHeight>=scrollable.scrollHeight-1;
+    if(!state.pairOpen||event.deltaY<=0||!atBottom)return;
+  }
   event.preventDefault();
   const pixels=event.deltaY*(event.deltaMode===1?17:event.deltaMode===2?180:1);
+  if(state.pairOpen){
+    const now=performance.now();
+    zoomOut=pixels>0?pixels+(now-lastOutward<180?zoomOut:0):0;
+    lastOutward=now;
+    if(zoomOut>=12){
+      zoomOut=0;
+      closeComparison();
+    }
+    return;
+  }
   adjust(clamp(-pixels*.00195,-.38,.38));
 },{passive:false});
 
@@ -808,4 +847,22 @@ window.addEventListener("keydown",event=>{
   if (event.key==="+"||event.key==="=")forward();
   if (event.key==="-")up();
 });
+// Open a shared comparison directly. Unparameterized visits still start at the galaxy.
+function updateComparisonLink(id){
+  if(!/^https?:$/.test(location.protocol))return;
+  const url=new URL(location.href);
+  if(url.searchParams.get("compare")===id)return;
+  if(id)url.searchParams.set("compare",id);
+  else url.searchParams.delete("compare");
+  history.replaceState(null,"",url);
+}
+function openLinkedComparison(){
+  const id=new URLSearchParams(location.search).get("compare");
+  const model=list.find(m=>m.id===id&&pairs[m.id]);
+  if(!model)return;
+  state.model=model;
+  state.stage=state.target=state.pairBlend=1;
+  openComparison();
+}
+openLinkedComparison();
 requestAnimationFrame(frame);

@@ -43,7 +43,8 @@ h1{font-family:"Songti SC","SimSun","Noto Serif CJK SC",serif;font-weight:400;ma
 .marker:hover::before,.marker:focus-visible::before,.marker.locked::before{opacity:.71;width:26px;height:26px;box-shadow:0 0 9px #0008}
 .marker-label{position:absolute;pointer-events:none;left:50%;top:calc(50% + 15px);transform:translateX(-50%);color:#f1f1db;white-space:nowrap;text-shadow:0 1px 2px black,0 0 10px black,0 0 6px black;font:500 11px var(--face);letter-spacing:.035em;opacity:0;transition:opacity .25s ease}
 .marker.named .marker-label,.marker:hover .marker-label,.marker:focus-visible .marker-label{opacity:.9}
-.galaxy-marker .marker-label{pointer-events:auto}
+.galaxy-marker .marker-label,.marker.comet .marker-label{pointer-events:auto}
+.marker.comet .marker-label{padding:4px 8px;margin-top:-4px}
 .galaxy-marker.secondary .marker-label{color:#b7bfc4;font-weight:400}
 .galaxy-marker:hover,.galaxy-marker:focus-visible{z-index:1}
 .galaxy-marker.secondary:hover .marker-label,.galaxy-marker.secondary:focus-visible .marker-label{color:var(--ivory);opacity:1}
@@ -89,10 +90,16 @@ footer{bottom:0;min-height:57px;border-top:1px solid #a8bcb344;color:#b2baad;fon
 .pair-caption{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;color:#fff1c7;text-shadow:0 0 12px #0a0d10,0 2px 11px #000,0 1px 3px #010307;font-size:13px;letter-spacing:.025em}
 .pair-caption.far{color:#caecfa;font-size:12px}
 #flight[data-level="comparison"] #sky{cursor:default}
-button.pair-caption.far{pointer-events:auto;touch-action:manipulation;border:0;background:transparent;padding:5px 8px;margin-top:-5px;line-height:normal}
-button.pair-caption.far::before{content:"";position:absolute;left:calc(50% + var(--star-x));top:calc(5px + var(--star-y));width:var(--star-size);height:var(--star-size);border:1px solid transparent;border-radius:50%;transform:translate(-50%,-50%);transition:border-color .22s,box-shadow .22s}
+#flight[data-level="comparison"] header{pointer-events:none}
+#flight[data-level="comparison"] header button{pointer-events:auto}
+button.pair-caption.far{pointer-events:auto;touch-action:manipulation;border:0;background:transparent;transform:none;padding:0;line-height:normal;border-radius:16px}
+button.pair-caption.far .star-name{position:absolute;transform:translateX(-50%);white-space:nowrap}
+button.pair-caption.far .star-name::after,.pair-follow::after{content:"↗";margin-left:.35em;opacity:.8;font-size:.9em}
+button.pair-caption.far::before{content:"";position:absolute;pointer-events:none;left:var(--star-x);top:var(--star-y);width:var(--star-size);height:var(--star-size);border:1px solid transparent;border-radius:50%;transform:translate(-50%,-50%);transition:border-color .22s,box-shadow .22s}
 button.pair-caption.far:is(:hover,:focus-visible){color:#fff;text-shadow:0 0 10px #79d8ff}
 button.pair-caption.far:is(:hover,:focus-visible)::before{border-color:#b8ecff88;box-shadow:0 0 14px #78cfff44,inset 0 0 12px #78cfff1c}
+.pair-follow{background:none;padding:4px 0;border:0;touch-action:manipulation;color:inherit;text-underline-offset:3px}
+.pair-follow:is(:hover,:focus-visible){color:#fff;text-decoration:underline}
 #flight[data-travel] .pair-caption,#flight[data-travel] .comparison{pointer-events:none;transition:none}
 @media(max-width:540px){
  #flight[data-level="comparison"] .crumbs{min-width:0;max-width:40vw}

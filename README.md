@@ -10,9 +10,11 @@ An interactive WebGL atlas of generative AI models. Explore a star system, read 
 
 ## 试飞一次
 
+[直接打开 Kling 4.0 彗星对照](https://mooseez.github.io/the-model-atlas/?compare=kling-4)，或从银河出发。
+
 1. 按 `/` 打开恒星目录，搜索 **Kling**，飞入 Kling 4.0 恒星系。
 2. 点击彗星，比较 Kling 4.0 和 HappyWan 处理硬切与动作卡点的表现。
-3. 点击远处的 **HappyWan** 或它的名字。镜头会跟着这颗恒星移动，进入 HappyWan 与 Seedance 2.5 的生成预算对照。
+3. 点击远处的 **HappyWan**、星球下方的名字或对照文字里的 **HappyWan ↗**。镜头会跟着这颗恒星移动，进入 HappyWan 与 Seedance 2.5 的生成预算对照。
 4. 向外滚动或按 `Esc`，回到 HappyWan 恒星系。点一颗行星继续阅读，或点击「银河」返回总览。
 
 支持鼠标拖动、滚轮缩放和双指缩放。右下角可关闭动态效果。设备无法使用 WebGL 时，可以通过恒星目录浏览文字内容。
