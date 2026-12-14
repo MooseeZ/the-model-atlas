@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06080a">
+<title>星际航行 · AIGC 模型图谱</title>
+<link rel="stylesheet" href="flight.css">
+<script defer src="content.js"></script>
+<script defer src="pairs.js"></script>
+<script defer src="visuals.js"></script>
+<script defer src="space.js"></script>
+<script defer src="flight.js"></script>
+</head>
+<body>
+<main id="flight">
+  <canvas id="sky" aria-label="可探索的三维银河"></canvas>
+  <div class="shade" aria-hidden="true"></div>
+  <div id="targets" class="targets" aria-label="当前可访问的天体"></div>
+  <header>
+    <button id="home" class="brand" aria-label="返回银河总览"><span class="emblem" aria-hidden="true"><i></i></span><span>星际航行<small>THE MODEL ATLAS</small></span></button>
+    <div id="crumbs" class="crumbs" aria-label="当前位置"></div>
+    <button class="index-button" id="open-index"><span aria-hidden="true">⌕</span> <span>恒星目录</span><kbd>/</kbd></button>
+  </header>
+  <section id="arrival" class="arrival" aria-labelledby="flight-title">
+    <p class="kicker"><i></i> AIGC MODEL ATLAS</p>
+    <h1 id="flight-title">群星之间</h1>
+    <p class="description">从银河出发，选择一颗恒星。<br>它的行星记录模型的能力、局限与用法。</p>
+    <button class="launch" id="launch">飞入 Seedance 2.5 <span aria-hidden="true">↗</span></button>
+  </section>
+  <section id="reading" class="reading" hidden aria-live="polite"></section>
+  <div id="pair-labels" class="pair-labels" hidden></div>
+  <section id="comparison" class="comparison" aria-labelledby="comparison-headline" hidden></section>
+  <div id="fallback" class="fallback" hidden>此浏览器无法显示三维场景。你仍可以通过恒星目录浏览模型和对照。</div>
+  <div class="navigator">
+    <button id="pull-in" title="向内推进" aria-label="向内推进">+</button>
+    <button id="pull-out" title="向外拉远" aria-label="向外拉远">−</button>
+    <button id="reset-view" title="返回银河" aria-label="返回银河">⌂</button>
+  </div>
+  <footer>
+    <div class="scale" aria-label="空间尺度"><i></i><span id="scale-label">银河总览</span></div>
+    <div class="help" id="help">拖动旋转 <b>·</b> 点击星体 <b>·</b> 滚轮进退</div>
+    <button id="motion" title="切换动态效果" aria-pressed="true"><span class="motion-dot"></span> <span id="motion-label">动态开启</span></button>
+  </footer>
+</main>
+<dialog id="directory" class="sheet directory">
+ <div class="sheet-head"><div><p class="kicker">STAR CATALOG</p><h2>恒星目录</h2></div><button class="close" data-close aria-label="关闭目录">×</button></div>
+ <input id="query" type="search" placeholder="查找模型、视频、同传…" aria-label="查找恒星" autocomplete="off">
+ <div class="tabs" id="categories"></div><div id="results" class="results"></div>
+ <p class="catalog-note">恒星亮度按调研中的代表性设置。来源与具体对照见各恒星系。</p>
+</dialog>
+</body>
+</html>
